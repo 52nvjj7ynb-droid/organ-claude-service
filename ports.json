@@ -1,0 +1,35 @@
+{
+  "_comment": "Connection-standard ports for organ-claude-service. This is a multi-op organ: decide() dispatches on state.op over four ops (detect_skip, validate_question, select_fallback, build_user_message), and each op reads a different subset of these inputs and writes a different subset of these outputs. 'inputs' is the UNION of every state key read across all ops; 'outputs' is the UNION of every key written under decide()'s result.output across all ops. Types map to the vendored ./types.json vocabulary (orchestrator types.json was 404 on 2026-06-11 — names pending reconciliation, see PR). 'op' is the only universally-required input (the router discriminator); every other input is op-conditional and null-tolerant (each has a documented fallback in organ.py), hence required=false. context.min_questions / context.max_questions are run-knobs supplied via the 'context' arg, NOT state ports, so they are deliberately not listed here. The 'question' output is polymorphic — it is the validated question dict under op=validate_question and the fallback question STRING under op=select_fallback — so it maps to the proposed 'any' type.",
+  "inputs": [
+    {"name": "op", "type": "string", "required": true},
+    {"name": "answer_text", "type": "string", "required": false},
+    {"name": "data", "type": "object", "required": false},
+    {"name": "history_len", "type": "integer", "required": false},
+    {"name": "bank", "type": "array", "required": false},
+    {"name": "job_role", "type": "string", "required": false},
+    {"name": "business_function", "type": "string", "required": false},
+    {"name": "opening_idea", "type": "string", "required": false},
+    {"name": "org_memory", "type": "array", "required": false},
+    {"name": "skipped_themes", "type": "array", "required": false},
+    {"name": "data_validations", "type": "array", "required": false},
+    {"name": "pattern_sentences", "type": "array", "required": false},
+    {"name": "data_context", "type": "string", "required": false},
+    {"name": "history", "type": "array", "required": false}
+  ],
+  "outputs": [
+    {"name": "is_skip", "type": "boolean"},
+    {"name": "matched_phrase", "type": "string"},
+    {"name": "normalised", "type": "string"},
+    {"name": "question", "type": "any"},
+    {"name": "qtype", "type": "string"},
+    {"name": "should_end", "type": "boolean"},
+    {"name": "guards_applied", "type": "array"},
+    {"name": "theme", "type": "string"},
+    {"name": "probe_type", "type": "string"},
+    {"name": "rationale", "type": "string"},
+    {"name": "last_answer_depth", "type": "integer"},
+    {"name": "used_fallback", "type": "boolean"},
+    {"name": "user_message", "type": "string"},
+    {"name": "blocks_present", "type": "object"}
+  ]
+}

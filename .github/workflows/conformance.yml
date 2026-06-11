@@ -24,6 +24,9 @@ jobs:
       - name: Run organ tests
         run: python test_organ.py
 
+      - name: Verify connection-standard ports (ports.json conformance)
+        run: python check_ports.py
+
       - name: Verify organ.py structure (contract conformance)
         run: |
           python -c "

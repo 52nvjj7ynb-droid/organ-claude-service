@@ -7,6 +7,11 @@ Runnable two ways:
 """
 from __future__ import annotations
 
+import json
+import os
+import re
+import subprocess
+import sys
 import unittest
 
 from organ import (
@@ -341,6 +346,79 @@ class TestMisc(unittest.TestCase):
         self.assertEqual(
             SUMMARY_FAILURE_SENTINEL, "Summary could not be generated automatically"
         )
+
+
+# ---------------------------------------------------------------------------
+# Connection-standard ports (ports.json) conformance
+# ---------------------------------------------------------------------------
+
+class TestPorts(unittest.TestCase):
+    """Pin the connection-standard ports contract.
+
+    Mirrors check_ports.py at the unit level and also runs the standalone
+    checker as a subprocess so the conformance gate is exercised under both
+    ``python test_organ.py`` and ``pytest``.
+    """
+
+    HERE = os.path.dirname(os.path.abspath(__file__))
+
+    def _load(self, name):
+        with open(os.path.join(self.HERE, name)) as fh:
+            return json.load(fh)
+
+    def test_ports_and_types_parse(self):
+        ports = self._load("ports.json")
+        types = self._load("types.json")
+        self.assertIsInstance(ports.get("inputs"), list)
+        self.assertIsInstance(ports.get("outputs"), list)
+        self.assertIsInstance(types.get("types"), dict)
+        self.assertTrue(types["types"])
+
+    def test_every_port_type_in_vocabulary(self):
+        ports = self._load("ports.json")
+        vocab = set(self._load("types.json")["types"].keys())
+        for spec in ports["inputs"] + ports["outputs"]:
+            self.assertIn(spec["type"], vocab, spec)
+
+    def test_inputs_have_required_flag(self):
+        ports = self._load("ports.json")
+        for spec in ports["inputs"]:
+            self.assertIn("required", spec, spec)
+            self.assertIsInstance(spec["required"], bool, spec)
+        # 'op' is the sole always-required discriminator.
+        required = {s["name"] for s in ports["inputs"] if s["required"]}
+        self.assertEqual(required, {"op"})
+
+    def test_declared_inputs_are_read_by_decide(self):
+        with open(os.path.join(self.HERE, "organ.py")) as fh:
+            source = fh.read()
+        for spec in self._load("ports.json")["inputs"]:
+            pat = re.compile(
+                r"""state\.get\(\s*['"]""" + re.escape(spec["name"]) + r"""['"]"""
+            )
+            self.assertRegex(source, pat, f"input {spec['name']!r} never read")
+
+    def test_declared_outputs_match_union_of_ops(self):
+        declared = {s["name"] for s in self._load("ports.json")["outputs"]}
+        observed = set()
+        sdir = os.path.join(self.HERE, "samples")
+        for fname in sorted(os.listdir(sdir)):
+            if not fname.endswith(".json"):
+                continue
+            with open(os.path.join(sdir, fname)) as fh:
+                payload = json.load(fh)
+            out = decide(payload.get("state"), payload.get("context")).get("output")
+            self.assertIsInstance(out, dict, fname)
+            self.assertTrue(set(out.keys()) <= declared, f"{fname}: {set(out) - declared}")
+            observed |= set(out.keys())
+        self.assertEqual(observed, declared)
+
+    def test_check_ports_script_passes(self):
+        result = subprocess.run(
+            [sys.executable, os.path.join(self.HERE, "check_ports.py")],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == "__main__":

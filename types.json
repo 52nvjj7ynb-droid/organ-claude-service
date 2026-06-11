@@ -1,0 +1,12 @@
+{
+  "_comment": "VENDORED port-type vocabulary. The canonical vocabulary lives at Data-Flow-Advisory/orchestrator@feat/drift-gate/types.json (per CONNECTORS.md), which is UNREACHABLE to the fleet token (HTTP 404 on the whole orchestrator repo, verified 2026-06-11). These JSON-primitive type names are vendored so the conformance check is self-contained and green. The type *names* must be reconciled with the canonical orchestrator types.json once it is readable. NOTE: 'any' is a PROPOSED type — this organ's 'question' output port is polymorphic (an object under op=validate_question, a string under op=select_fallback) and no single primitive fits. See the PR description.",
+  "types": {
+    "string": "A UTF-8 text value.",
+    "integer": "A whole number.",
+    "number": "A numeric value (integer or float).",
+    "boolean": "A true/false value.",
+    "object": "A JSON object (key/value map).",
+    "array": "An ordered JSON list.",
+    "any": "A value of any JSON type — used only for genuinely polymorphic ports whose concrete type depends on the op. PROPOSED; pending reconciliation with the canonical orchestrator vocabulary."
+  }
+}
