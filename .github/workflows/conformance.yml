@@ -1,0 +1,58 @@
+name: Conformance
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.12', '3.13']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run organ tests
+        run: python test_organ.py
+
+      - name: Verify organ.py structure (contract conformance)
+        run: |
+          python -c "
+          import inspect
+          from organ import decide
+
+          # decide(state, context) signature
+          params = list(inspect.signature(decide).parameters.keys())
+          assert params[:2] == ['state', 'context'], f'decide() signature mismatch: {params}'
+
+          # Contract output shape on a representative input
+          res = decide({'op': 'detect_skip', 'answer_text': 'idk'}, {})
+          assert set(res.keys()) == {'output', 'rationale', 'self_metric'}, res.keys()
+          assert 0.0 <= res['self_metric']['confidence'] <= 1.0
+          assert isinstance(res['rationale'], str) and res['rationale']
+
+          # Fail-safe: garbage / unknown op must never raise and must be a no-op
+          for bad in [{}, None, 'x', 123, {'op': 'nope'}]:
+              r = decide(bad, {})
+              assert r['output'] is None, bad
+              assert r['self_metric']['confidence'] == 0.0, bad
+          print('OK organ.py conforms to CONTRACT.md')
+          "
+
+      - name: Shadow-run committed samples
+        run: |
+          set -e
+          for f in samples/*.json; do
+            echo "--- $f ---"
+            ORGAN_INPUT="$f" python organ.py | python -c "import sys, json; json.load(sys.stdin)"
+          done
+          echo OK samples

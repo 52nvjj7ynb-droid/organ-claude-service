@@ -1,0 +1,19 @@
+{
+  "state": {
+    "op": "build_user_message",
+    "job_role": "Operations Manager",
+    "business_function": "Port logistics dispatch",
+    "opening_idea": "Automate the night-shift rota",
+    "org_memory": [
+      {"fact": "Rota is owned by Tracy", "theme": "process", "source_user": "Bob", "source_role": "Dispatcher", "numbers": "3 shifts/day"}
+    ],
+    "skipped_themes": ["risk_safety"],
+    "data_validations": [
+      {"severity": "high", "claim": "We move 10 containers/day", "data_shows": "40/day", "source": "WMS"}
+    ],
+    "pattern_sentences": ["Other ports commonly under-staff nights"],
+    "history": [
+      ["Walk me through a typical morning.", "I check the board, then assign trucks."]
+    ]
+  }
+}

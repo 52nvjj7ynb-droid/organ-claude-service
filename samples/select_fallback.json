@@ -1,0 +1,11 @@
+{
+  "state": {
+    "op": "select_fallback",
+    "history_len": 1,
+    "bank": [
+      ["Walk me through your core process.", "process", "locate"],
+      ["Where does the data for that live?", "data_location", "locate"],
+      ["What part of this hurts most?", "pain_point", "impact"]
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "state": {
+    "op": "validate_question",
+    "history_len": 6,
+    "data": {
+      "question": "How painful is the current rota process?",
+      "qtype": "scale_1_5",
+      "options": [{"value": "1", "label": "Fine"}],
+      "should_end": true
+    }
+  },
+  "context": {
+    "min_questions": 8,
+    "max_questions": 20
+  }
+}
